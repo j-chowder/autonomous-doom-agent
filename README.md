@@ -33,14 +33,14 @@ Click the canvas, then use arrows to move, `Ctrl` to fire, `Space` to open doors
 | Step | Who | What happens |
 |:-:|---|---|
 | 1 | Planner (AI) | Splits the goal into at most 6 small tasks |
-| 2 | Coder (AI) | Edits only its own folders, in a fresh git worktree |
-| 3 | Controller | Any file outside the role's lane fails the attempt |
+| 2 | Coder (AI) | Works in a fresh git worktree, assigned to its own folders |
+| 3 | Controller | Checks every changed file; any file outside the role's lane fails the attempt |
 | 4 | Controller | Runs locked tests in Docker (no network, read-only) |
 | 5 | Controller | Pass: saves a permanent git ref. Fail: retry, max 3 attempts |
 
-Reviewer and tester agents run independently and cannot edit code. Details: [`loop/step5.md`](loop/step5.md).
+Reviewer and tester agents run independently and cannot edit code: their tool permissions block edits, and hash locks plus git history checks catch any change after the fact. Agents are not sandboxed, so for coder agents the controller detects and rejects out-of-lane changes after the fact rather than preventing them. Details: [`loop/step5.md`](loop/step5.md).
 
-**Who wrote what.** I designed and built the orchestration, role permissions, recovery and verification policy (`loop/`, loop tests in `tests/`). AI agents wrote the port (`platform/`, `web/`, `build.sh`): every commit authored `loop` in the history is agent work accepted by the controller. The trusted browser tests in `tests/doom/trusted/` were written by a separate QA agent and reviewed by me ([provenance](tests/doom/QA-PROVENANCE.md)).
+**Who wrote what.** I designed the orchestration, role permissions, recovery policy, and verification policy, and wrote the spec. Coding agents implemented the controller (`loop/`) from that spec; a QA agent wrote the loop tests (`tests/`) to my verification requirements, and I reviewed them. AI agents also wrote the port (`platform/`, `web/`, `build.sh`): every commit authored `loop` in the history is agent work accepted by the controller. The trusted browser tests in `tests/doom/trusted/` were written by a separate QA agent and reviewed by me ([provenance](tests/doom/QA-PROVENANCE.md)).
 
 ## ✅ Results
 
